@@ -1,0 +1,51 @@
+[
+  {
+    "name": "Royal Palace",
+    "location": "Delhi",
+    "minPrice": 500000,
+    "maxPrice": 1000000,
+    "capacity": 500
+  },
+  {
+    "name": "Sunrise Banquet",
+    "location": "Mumbai",
+    "minPrice": 300000,
+    "maxPrice": 600000,
+    "capacity": 300
+  },
+  {
+    "name": "Golden Orchid",
+    "location": "Jaipur",
+    "minPrice": 400000,
+    "maxPrice": 800000,
+    "capacity": 400
+  },
+  {
+    "name": "Lake View Resort",
+    "location": "Udaipur",
+    "minPrice": 600000,
+    "maxPrice": 1200000,
+    "capacity": 600
+  },
+  {
+    "name": "Heritage Haveli",
+    "location": "Jodhpur",
+    "minPrice": 250000,
+    "maxPrice": 550000,
+    "capacity": 250
+  },
+  {
+    "name": "Grand Wedding Hall",
+    "location": "Chennai",
+    "minPrice": 450000,
+    "maxPrice": 900000,
+    "capacity": 450
+  },
+  {
+    "name": "Paradise Garden",
+    "location": "Hyderabad",
+    "minPrice": 350000,
+    "maxPrice": 700000,
+    "capacity": 350
+  }
+]
