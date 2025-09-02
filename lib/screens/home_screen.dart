@@ -6,21 +6,17 @@ import 'login_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0;
+  int _index = 0;
+  final _screens = const [ChecklistScreen(), VenueScreen()];
 
-  final List<Widget> _screens = [
-    const ChecklistScreen(),
-    const VenueScreen(),
-  ];
-
-  void _logout() async {
+  Future<void> _logout() async {
     await Prefs.logout();
+    if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -32,21 +28,19 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Wedding Planner"),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: _logout,
-          )
-        ],
+        title: const Text('Wedding Planner'),
+        actions: [IconButton(onPressed: _logout, icon: const Icon(Icons.logout))],
       ),
-      body: _screens[_selectedIndex],
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: _screens[_index],
+      ),
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.checklist), label: "Checklist"),
-          BottomNavigationBarItem(icon: Icon(Icons.location_city), label: "Venues"),
+          BottomNavigationBarItem(icon: Icon(Icons.checklist_outlined), label: 'Checklist'),
+          BottomNavigationBarItem(icon: Icon(Icons.location_city), label: 'Venues'),
         ],
       ),
     );

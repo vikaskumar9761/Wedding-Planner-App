@@ -17,20 +17,25 @@ class ChecklistTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Checkbox(value: item.isDone, onChanged: (_) => onToggle()),
-      title: Text(
-        item.task,
-        style: TextStyle(
-          decoration: item.isDone ? TextDecoration.lineThrough : null,
+    return Card(
+      child: ListTile(
+        leading: Checkbox(value: item.isDone, onChanged: (_) => onToggle()),
+        title: AnimatedDefaultTextStyle(
+          duration: const Duration(milliseconds: 200),
+          style: TextStyle(
+            decoration: item.isDone ? TextDecoration.lineThrough : TextDecoration.none,
+            color: item.isDone ? Colors.grey : Colors.black,
+            fontWeight: FontWeight.w500,
+          ),
+          child: Text(item.task),
         ),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(icon: const Icon(Icons.edit, color: Colors.blue), onPressed: onEdit),
-          IconButton(icon: const Icon(Icons.delete, color: Colors.red), onPressed: onDelete),
-        ],
+        trailing: Wrap(
+          spacing: 6,
+          children: [
+            IconButton(onPressed: onEdit, icon: const Icon(Icons.edit, color: Colors.blue)),
+            IconButton(onPressed: onDelete, icon: const Icon(Icons.delete, color: Colors.red)),
+          ],
+        ),
       ),
     );
   }

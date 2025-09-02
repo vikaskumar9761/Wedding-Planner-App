@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'screens/login_screen.dart';
-import 'screens/home_screen.dart';
 import 'theme.dart';
 import 'utils/prefs.dart';
+import 'screens/login_screen.dart';
+import 'screens/home_screen.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const WeddingPlannerApp());
 }
 
@@ -13,9 +14,7 @@ class WeddingPlannerApp extends StatelessWidget {
 
   Future<Widget> _decideStartScreen() async {
     final user = await Prefs.getUser();
-    if (user['isLoggedIn'] == true) {
-      return const HomeScreen();
-    }
+    if (user['isLoggedIn'] == true) return const HomeScreen();
     return const LoginScreen();
   }
 
@@ -27,11 +26,11 @@ class WeddingPlannerApp extends StatelessWidget {
       theme: weddingTheme,
       home: FutureBuilder<Widget>(
         future: _decideStartScreen(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+        builder: (context, snap) {
+          if (snap.connectionState == ConnectionState.waiting) {
             return const Scaffold(body: Center(child: CircularProgressIndicator()));
           }
-          return snapshot.data ?? const LoginScreen();
+          return snap.data ?? const LoginScreen();
         },
       ),
     );

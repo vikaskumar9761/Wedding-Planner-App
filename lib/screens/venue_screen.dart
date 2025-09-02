@@ -5,7 +5,6 @@ import '../models/venue.dart';
 
 class VenueScreen extends StatefulWidget {
   const VenueScreen({super.key});
-
   @override
   State<VenueScreen> createState() => _VenueScreenState();
 }
@@ -13,7 +12,6 @@ class VenueScreen extends StatefulWidget {
 class _VenueScreenState extends State<VenueScreen> {
   List<Venue> venues = [];
   List<Venue> filtered = [];
-
   final capacityController = TextEditingController();
   final budgetController = TextEditingController();
 
@@ -23,24 +21,25 @@ class _VenueScreenState extends State<VenueScreen> {
     _loadVenues();
   }
 
-  void _loadVenues() async {
-    final String response = await rootBundle.loadString('assets/data/venues.json');
-    final data = json.decode(response) as List;
-    venues = data.map((v) => Venue.fromJson(v)).toList();
+  Future<void> _loadVenues() async {
+    final jsonStr = await rootBundle.loadString('assets/data/venues.json');
+    final data = (json.decode(jsonStr) as List)
+        .map((e) => Venue.fromJson(e))
+        .toList();
     setState(() {
-      filtered = venues;
+      venues = data;
+      filtered = data;
     });
   }
 
   void _filterVenues() {
-    int? minCapacity = int.tryParse(capacityController.text);
-    int? maxBudget = int.tryParse(budgetController.text);
-
+    final minCap = int.tryParse(capacityController.text);
+    final maxBudget = int.tryParse(budgetController.text);
     setState(() {
       filtered = venues.where((v) {
-        bool capacityMatch = minCapacity == null || v.capacity >= minCapacity;
-        bool budgetMatch = maxBudget == null || v.minPrice <= maxBudget;
-        return capacityMatch && budgetMatch;
+        final capOk = minCap == null || v.capacity >= minCap;
+        final budgetOk = maxBudget == null || v.minPrice <= maxBudget;
+        return capOk && budgetOk;
       }).toList();
     });
   }
@@ -48,55 +47,80 @@ class _VenueScreenState extends State<VenueScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: capacityController,
-                    decoration: const InputDecoration(
-                      labelText: "Min Capacity",
-                      border: OutlineInputBorder(),
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          SliverAppBar(
+            floating: true,
+            snap: true,
+            pinned: false,
+            expandedHeight: 200,
+            flexibleSpace: FlexibleSpaceBar(
+              background: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  const SizedBox(height: 8),
+                  Image.asset("assets/images/wedding.png", height: 100),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: capacityController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: "Min Capacity",
+                              prefixIcon: Icon(Icons.people_alt_outlined),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: budgetController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: "Max Budget (₹)",
+                              prefixIcon: Icon(Icons.currency_rupee),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: _filterVenues,
+                          child: const Text("Filter"),
+                        ),
+                      ],
                     ),
-                    keyboardType: TextInputType.number,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: budgetController,
-                    decoration: const InputDecoration(
-                      labelText: "Max Budget (₹)",
-                      border: OutlineInputBorder(),
-                    ),
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(onPressed: _filterVenues, child: const Text("Filter")),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: filtered.length,
-              itemBuilder: (context, index) {
-                final v = filtered[index];
-                return Card(
-                  margin: const EdgeInsets.all(8),
-                  child: ListTile(
-                    title: Text(v.name),
-                    subtitle: Text("${v.location} | ₹${v.minPrice ~/ 1000}K - ₹${v.maxPrice ~/ 1000}K"),
-                    trailing: Text("${v.capacity} guests"),
-                  ),
-                );
-              },
+                ],
+              ),
             ),
           ),
         ],
+        body: ListView.builder(
+          padding: const EdgeInsets.all(8),
+          itemCount: filtered.length,
+          itemBuilder: (context, i) {
+            final v = filtered[i];
+            return Card(
+              child: ListTile(
+                leading: const Icon(Icons.location_city,
+                    size: 32, color: Colors.pink),
+                title: Text(v.name,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(
+                  "${v.location} • ₹${v.minPrice ~/ 1000}K - ₹${v.maxPrice ~/ 1000}K",
+                ),
+                trailing: Chip(
+                  label: Text("${v.capacity} guests"),
+                  backgroundColor: Colors.pink.shade50,
+                  side: BorderSide.none,
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
