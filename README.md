@@ -2,6 +2,9 @@
 
 A new Flutter project.
 
+check the app demo video : 
+https://drive.google.com/file/d/1ODAxUNSOkQArRuQ1DXq7lkB2jRJ090y9/view
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
