@@ -50,14 +50,16 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       // ✅ Navigate to HomeScreen with fade animation
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
         PageRouteBuilder(
           pageBuilder: (_, __, ___) => const HomeScreen(),
           transitionsBuilder: (_, a, __, child) =>
               FadeTransition(opacity: a, child: child),
         ),
+            (route) => false,
       );
+
     } else {
       // ❌ Show error if credentials don't match
       ScaffoldMessenger.of(context).showSnackBar(
