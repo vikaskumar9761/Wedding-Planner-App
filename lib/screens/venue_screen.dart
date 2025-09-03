@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/venue.dart';
 
+/// VenueScreen: Shows list of wedding venues with filters
 class VenueScreen extends StatefulWidget {
   const VenueScreen({super.key});
   @override
@@ -10,31 +11,40 @@ class VenueScreen extends StatefulWidget {
 }
 
 class _VenueScreenState extends State<VenueScreen> {
+  // All venues loaded from JSON
   List<Venue> venues = [];
+
+  // Filtered venues after applying capacity/budget
   List<Venue> filtered = [];
+
+  // Controllers for input fields
   final capacityController = TextEditingController();
   final budgetController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _loadVenues();
+    _loadVenues(); // Load venue data at startup
   }
 
+  /// Load venue data from JSON file in assets
   Future<void> _loadVenues() async {
     final jsonStr = await rootBundle.loadString('assets/data/venues.json');
     final data = (json.decode(jsonStr) as List)
         .map((e) => Venue.fromJson(e))
         .toList();
+
     setState(() {
-      venues = data;
-      filtered = data;
+      venues = data;   // Store all venues
+      filtered = data; // Initially show all venues
     });
   }
 
+  /// Apply filter based on min capacity & max budget
   void _filterVenues() {
     final minCap = int.tryParse(capacityController.text);
     final maxBudget = int.tryParse(budgetController.text);
+
     setState(() {
       filtered = venues.where((v) {
         final capOk = minCap == null || v.capacity >= minCap;
@@ -48,6 +58,7 @@ class _VenueScreenState extends State<VenueScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: NestedScrollView(
+        // SliverAppBar: Scrollable header with image & filter fields
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
           SliverAppBar(
             floating: true,
@@ -59,11 +70,16 @@ class _VenueScreenState extends State<VenueScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   const SizedBox(height: 8),
+
+                  // Wedding image in header
                   Image.asset("assets/images/wedding.png", height: 100),
+
+                  // Filter row: capacity, budget, filter button
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
+                        // Min Capacity Input
                         Expanded(
                           child: TextField(
                             controller: capacityController,
@@ -75,6 +91,8 @@ class _VenueScreenState extends State<VenueScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
+
+                        // Max Budget Input
                         Expanded(
                           child: TextField(
                             controller: budgetController,
@@ -86,6 +104,8 @@ class _VenueScreenState extends State<VenueScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
+
+                        // Filter Button
                         ElevatedButton(
                           onPressed: _filterVenues,
                           child: const Text("Filter"),
@@ -98,6 +118,8 @@ class _VenueScreenState extends State<VenueScreen> {
             ),
           ),
         ],
+
+        // Venue List
         body: ListView.builder(
           padding: const EdgeInsets.all(8),
           itemCount: filtered.length,
@@ -105,15 +127,21 @@ class _VenueScreenState extends State<VenueScreen> {
             final v = filtered[i];
             return Card(
               child: ListTile(
-                leading: const Icon(Icons.location_city,
-                    size: 32, color: Colors.pink),
-                title: Text(v.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                leading: const Icon(
+                  Icons.location_city,
+                  size: 32,
+                  color: Colors.pink,
+                ),
+                title: Text(
+                  v.name,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 subtitle: Text(
+                  // Show location + price range in K
                   "${v.location} • ₹${v.minPrice ~/ 1000}K - ₹${v.maxPrice ~/ 1000}K",
                 ),
                 trailing: Chip(
-                  label: Text("${v.capacity} guests"),
+                  label: Text("${v.capacity} guests",style: TextStyle(fontWeight: FontWeight.w700,color: Colors.black87),),
                   backgroundColor: Colors.pink.shade50,
                   side: BorderSide.none,
                 ),

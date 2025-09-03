@@ -39,6 +39,10 @@ dependencies:
   google_fonts: ^6.2.1
   intl: ^0.20.2
   flutter_staggered_animations: ^1.1.1
+  flutter_native_splash: ^2.4.6
+  confetti: ^0.8.0
+
+
 
 dev_dependencies:
   flutter_test:
@@ -97,3 +101,16 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+flutter_native_splash:
+  color: "#FDE2E4"          # Background color
+  image: assets/images/Wedding_logo.png    # Normal splash (Android <12, iOS)
+  android: true
+  ios: true
+  web: false
+
+  android_12:
+    image: assets/images/Wedding_logo.png        # Full image show karne ke liye
+    color: "#FDE2E4"              # Background color
+    icon_background_color: null   # Yeh null rakho taaki circle mask na lage
+
+

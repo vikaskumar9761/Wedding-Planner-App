@@ -13,14 +13,17 @@ Future<void> showEditTaskDialog({
       String description,
       String priority,
       DateTime? reminderAt,
-      )
-  onSave,
+      ) onSave,
 }) async {
+  // Controllers for task title & description
   final controller = TextEditingController(text: initialTitle);
   final descController = TextEditingController(text: initialDescription);
+
+  // Track selected priority & reminder
   String selectedPriority = initialPriority;
   DateTime? reminderAt = initialReminder;
 
+  // Show popup dialog
   showDialog(
     context: context,
     builder: (ctx) => StatefulBuilder(
@@ -31,11 +34,14 @@ Future<void> showEditTaskDialog({
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                /// Task title input
                 TextField(
                   controller: controller,
                   decoration: const InputDecoration(hintText: "Task title"),
                 ),
                 const SizedBox(height: 8),
+
+                /// Task description input
                 TextField(
                   controller: descController,
                   maxLines: 5,
@@ -44,6 +50,8 @@ Future<void> showEditTaskDialog({
                   ),
                 ),
                 const SizedBox(height: 8),
+
+                /// Priority dropdown
                 Row(
                   children: [
                     const Text("Priority: "),
@@ -64,12 +72,15 @@ Future<void> showEditTaskDialog({
                     const Spacer(),
                   ],
                 ),
+
+                /// Reminder date & time
                 Row(
                   children: [
                     const Text("Time & Date"),
                     const SizedBox(width: 12),
                     TextButton.icon(
                       onPressed: () async {
+                        // Pick date & time using helper
                         final picked = await pickDateTime(
                           context,
                           initial: reminderAt,
@@ -90,11 +101,16 @@ Future<void> showEditTaskDialog({
               ],
             ),
           ),
+
+          /// Action buttons
           actions: [
+            // Cancel → close dialog
             TextButton(
               onPressed: () => Navigator.pop(ctx2),
               child: const Text("Cancel"),
             ),
+
+            // Save → validate title & call onSave callback
             ElevatedButton(
               onPressed: () {
                 final title = controller.text.trim();
